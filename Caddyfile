@@ -1,0 +1,124 @@
+pako.lol, www.pako.lol {
+	handle_path /tools/* {
+		reverse_proxy toolsuite:8000
+	}
+	handle /topup* {
+		# APAGADO 2026-10-24 (pausa del negocio). Para reactivar: volver a reverse_proxy topup-web:3456 y docker start topup-web
+		respond "Aether Store está en pausa temporalmente. Volvemos pronto." 503
+	}
+	# PakoCoin vive en /coin (base de Vite = /coin/)
+	redir /coin /coin/ 308
+	handle_path /coin/* {
+		reverse_proxy lokicoin-web:3000
+	}
+	# API de PakoCoin también en /api por compatibilidad
+	handle /api/* {
+		reverse_proxy lokicoin-web:3000
+	}
+	# hub de apps (~/pako-hub); comprimido solo aquí para no tocar el chat en streaming de PakoCoin
+	handle {
+		encode zstd gzip
+		reverse_proxy pako-hub:80
+	}
+}
+
+fenix.pako.lol {
+	encode zstd gzip
+	reverse_proxy fenix-web:3001
+}
+
+tiendadedibujos.com {
+	encode zstd gzip
+	reverse_proxy tiendadedibujos:8000
+}
+
+
+survivors.pako.lol {
+	encode zstd gzip
+	reverse_proxy elemental-survivors:80
+}
+
+
+criptico.pako.lol {
+	encode zstd gzip
+	reverse_proxy criptico:80
+}
+
+pakotp.pako.lol {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "geolocation=(self), camera=(), microphone=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://unpkg.com https://pako.lol; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://pako.lol; connect-src 'self' https://criptico.pako.lol https://basemaps.cartocdn.com https://tiles.basemaps.cartocdn.com; worker-src blob:; child-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+	}
+	reverse_proxy jevatp:8000
+}
+
+# nombre viejo (cambiado a pakotp el 13-nov-2026): la página lleva sus ajustes guardados a pakotp y redirige
+jevatp.pako.lol {
+	header Strict-Transport-Security "max-age=31536000"
+	@raiz path / /index.html /static/*
+	handle @raiz {
+		reverse_proxy jevatp:8000
+	}
+	handle {
+		redir https://pakotp.pako.lol{uri} 308
+	}
+}
+
+olympus.pako.lol {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		X-Robots-Tag "noindex, nofollow"
+		Permissions-Policy "geolocation=(), camera=(), microphone=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://pako.lol; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://criptico.pako.lol; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+	}
+	reverse_proxy olympus:8000
+}
+
+# Mockup arquinterior (portafolio 3D de interiores, ~/arquinterior) — 24-nov-2026
+arquinterior.pako.lol {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		X-Robots-Tag "noindex, nofollow"
+		Permissions-Policy "geolocation=(), camera=(), microphone=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+	}
+	reverse_proxy arquinterior:80
+}
+
+# PakoLearn: cuaderno y planes de estudio (~/pakolearn) — 27-nov-2026
+learn.pako.lol {
+	encode zstd gzip
+	request_body {
+		max_size 10MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		X-Robots-Tag "noindex, nofollow"
+		Permissions-Policy "geolocation=(), camera=(), microphone=(), payment=()"
+		Cross-Origin-Opener-Policy same-origin
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://pako.lol; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://pako.lol; connect-src 'self' https://criptico.pako.lol; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+	}
+	reverse_proxy pakolearn:8000
+}
+
+pakolearn.pako.lol {
+	redir https://learn.pako.lol{uri} 308
+}
+
+# geomaps.pako.lol QUITADO 2026-12-01 (pedido de Santi): GeoMaps vive en pako.lol/geomaps (carpeta del hub)

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#10082a" />
+    <script>
+      // aplica el tema ANTES del primer pintado (evita destello oscuro/claro)
+      (function () {
+        try {
+          var pref = localStorage.getItem("pako-theme") || "dark";
+          var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#10082a" : "#f4f1fd");
+          var vars = JSON.parse(localStorage.getItem("pako-appearance-vars") || "null");
+          if (vars) for (var k in vars) document.documentElement.style.setProperty(k, vars[k]);
+        } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+      })();
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="PakoCoin" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content, viewport-fit=cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <title>PakoCoin - Finanzas</title>
+  </head>
+  <body class="bg-bg0 text-white antialiased overflow-x-hidden" style="font-family: 'Inter', system-ui, -apple-system, sans-serif">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  <script src="https://pako.lol/pako-apps.js" defer></script>
+  <script src="https://pako.lol/pako-cuenta.js" data-app="PakoCoin" data-base="/coin/api/pako" data-token="***" data-auth="bearer" defer></script>
+</body>
+</html>

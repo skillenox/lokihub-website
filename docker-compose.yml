@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  lokicoin-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lokicoin-web
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    environment:
+      - DEEPRELAY_API_KEY=${DEEPRELAY_API_KEY}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - lokicoin_data:/app/data
+    networks:
+      - lokicoin-net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: lokicoin-caddy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - lokicoin-net
+    depends_on:
+      - lokicoin-web
+
+networks:
+  lokicoin-net:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:
+  lokicoin_data:
